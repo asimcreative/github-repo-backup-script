@@ -8,7 +8,8 @@ zero dependencies, made for cron.**
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 22+](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js&logoColor=white)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
-![Tests: node:test](https://img.shields.io/badge/tests-node%3Atest-brightgreen)
+
+Run the tests with `npm test`.
 
 ```text
 $ GITHUB_TOKEN=github_pat_xxx github-repo-backup acme --all --format bundle
@@ -25,7 +26,9 @@ Done: 24 repositories (1 cloned, 6 updated, 17 unchanged), 0 failed. Backup fold
 GitHub is reliable, but your code is still in one place. Accounts get
 locked, an organization owner deletes the wrong repository, a token leaks
 and someone force-pushes over `main`. A backup you control, on your own
-server or NAS, fixes all of that. Most backup scripts only `git clone`: they
+server or NAS, protects you against these, as long as you pick the right mode:
+a mirror follows GitHub, so only dated bundles keep the history from before a
+force-push (see [Choosing a mode](#choosing-a-mode)). Most backup scripts only `git clone`: they
 miss private repositories, wikis, issues and releases, re-download
 everything every night, and never clean up. This one does not.
 
@@ -35,7 +38,8 @@ everything every night, and never clean up. This one does not.
   Without a token: public repositories. With `GITHUB_TOKEN`: also private
   ones you can read (your own via `/user/repos`, organizations you belong to).
 - **Mirror clones** (`git clone --mirror`): every branch, tag and pull
-  request ref. Updated in place with `git fetch --prune`.
+  request ref. Updated in place with `git fetch --prune`, so a mirror always
+  matches GitHub, force-pushes included. Use bundles to keep older states.
 - **Incremental**: a repository whose `pushed_at` has not changed since the
   last run is not fetched at all, bundles are only written when refs
   changed, and issues are fetched with `since=` and merged. A nightly run
@@ -58,6 +62,22 @@ everything every night, and never clean up. This one does not.
 - **Cron friendly**: exit code `0`/`1`/`2`, `--quiet`, `--json` report, and
   `report.json` written next to the backup.
 - Works with **GitHub Enterprise Server** through `--api-url`.
+
+## Choosing a mode
+
+| | `--format mirror` (default) | `--format bundle` (recommended) |
+| --- | --- | --- |
+| What is stored | One bare mirror per repository | The same mirror, plus a dated `.bundle` file each time the refs changed |
+| Repository deleted on GitHub | Kept: the mirror stays on disk | Kept |
+| Branch force-pushed or deleted on GitHub | **Not protected.** The next run updates the mirror with `git fetch --prune`, so the mirror matches GitHub again and the old commits are no longer reachable | Protected while an older bundle is kept: each bundle is a full snapshot of every ref at that time |
+| Disk space | About the size of the repositories | Plus one full copy per kept bundle |
+
+So the mirror is a copy of what GitHub has **now**. If you need to undo a
+force-push, a deleted branch or a deleted tag, use `--format bundle`, and set
+`--keep` and `--keep-days` so the bundles reach back far enough: with the
+default `--keep 7`, a repository that changes every day keeps about a week of
+history, and bundles that rotate out are deleted. Copy the bundles offsite if
+the backup server itself is a risk.
 
 ## Install
 
