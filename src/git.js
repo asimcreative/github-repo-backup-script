@@ -127,5 +127,5 @@ export async function bundle(dir, file, { env } = {}) {
 
 /** Errors that mean "there is no such repository", e.g. a wiki never created. */
 export function isMissingRepository(error) {
-  return /not found|does not exist|does not appear to be a git repository|could not read from remote/i.test(error.stderr || error.message);
+  return /not found|does not exist|does not appear to be a git repository|could not read from remote|could not read Username|terminal prompts disabled/i.test(error.stderr || error.message);
 }
