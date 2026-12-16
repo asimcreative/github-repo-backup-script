@@ -1,0 +1,13 @@
+# Backups made while trying the tool
+github-backup/
+backups/
+*.bundle
+
+# Tooling
+node_modules/
+coverage/
+.env
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

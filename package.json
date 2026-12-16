@@ -1,0 +1,50 @@
+{
+  "name": "github-repo-backup-script",
+  "version": "1.0.0",
+  "description": "Back up every GitHub repository of a user or organization (public, and private with a token) as git mirror clones or bundles, with wikis, issues and releases as JSON, incremental updates and rotation. Node.js 22, zero dependencies.",
+  "type": "module",
+  "bin": {
+    "github-repo-backup": "bin/github-repo-backup.js"
+  },
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/github-repo-backup.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "github",
+    "backup",
+    "git mirror",
+    "git bundle",
+    "github backup",
+    "organization",
+    "wiki",
+    "issues",
+    "releases",
+    "cron",
+    "cli"
+  ],
+  "author": "Muhammad Asim Saleem (https://www.asimsaleem.dev)",
+  "license": "MIT",
+  "homepage": "https://github.com/asimcreative/github-repo-backup-script#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asimcreative/github-repo-backup-script.git"
+  },
+  "bugs": {
+    "url": "https://github.com/asimcreative/github-repo-backup-script/issues"
+  }
+}
