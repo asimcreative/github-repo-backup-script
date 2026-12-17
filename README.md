@@ -1,9 +1,6 @@
 # github-repo-backup-script: back up all GitHub repositories of a user or organization
 
-**Back up every GitHub repository of a user or organization, public and
-private, as incremental git mirror clones or dated git bundles, with wikis,
-issues, pull requests and releases saved as JSON. One Node.js 22 script,
-zero dependencies, made for cron.**
+**Back up every GitHub repository of a user or organization, public and private, as incremental git mirror clones or dated git bundles, with wikis, issues, pull requests and releases saved as JSON. One Node.js 22 script, zero dependencies, made for cron.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 22+](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js&logoColor=white)
@@ -22,44 +19,21 @@ Done: 24 repositories (1 cloned, 6 updated, 17 unchanged), 0 failed. Backup fold
 
 ## Why
 
-GitHub is reliable, but your code is still in one place. Accounts get
-locked, an organization owner deletes the wrong repository, a token leaks
-and someone force-pushes over `main`. A backup you control, on your own
-server or NAS, protects you against these, as long as you pick the right mode:
-a mirror follows GitHub, so only dated bundles keep the history from before a
-force-push (see [Choosing a mode](#choosing-a-mode)). Most backup scripts only `git clone`: they
-miss private repositories, wikis, issues and releases, re-download
-everything every night, and never clean up. This one does not.
+GitHub is reliable, but your code is still in one place. Accounts get locked, an organization owner deletes the wrong repository, a token leaks and someone force-pushes over `main`. A backup you control, on your own server or NAS, protects you against these, as long as you pick the right mode: a mirror follows GitHub, so only dated bundles keep the history from before a force-push (see [Choosing a mode](#choosing-a-mode)). Most backup scripts only `git clone`: they miss private repositories, wikis, issues and releases, re-download everything every night, and never clean up. This one does not.
 
 ## Features
 
-- **All repositories of users and organizations**, several owners per run.
-  Without a token: public repositories. With `GITHUB_TOKEN`: also private
-  ones you can read (your own via `/user/repos`, organizations you belong to).
-- **Mirror clones** (`git clone --mirror`): every branch, tag and pull
-  request ref. Updated in place with `git fetch --prune`, so a mirror always
-  matches GitHub, force-pushes included. Use bundles to keep older states.
-- **Incremental**: a repository whose `pushed_at` has not changed since the
-  last run is not fetched at all, bundles are only written when refs
-  changed, and issues are fetched with `since=` and merged. A nightly run
-  over 200 repositories takes seconds.
-- **Bundles** (`--format bundle`): one verified `.bundle` file per
-  repository per change, dated, easy to copy offsite or to S3, restorable
-  with a plain `git clone`. Rotation by count (`--keep`) and age
-  (`--keep-days`).
+- **All repositories of users and organizations**, several owners per run. Without a token: public repositories. With `GITHUB_TOKEN`: also private ones you can read (your own via `/user/repos`, organizations you belong to).
+- **Mirror clones** (`git clone --mirror`): every branch, tag and pull request ref. Updated in place with `git fetch --prune`, so a mirror always matches GitHub, force-pushes included. Use bundles to keep older states.
+- **Incremental**: a repository whose `pushed_at` has not changed since the last run is not fetched at all, bundles are only written when refs changed, and issues are fetched with `since=` and merged. A nightly run over 200 repositories takes seconds.
+- **Bundles** (`--format bundle`): one verified `.bundle` file per repository per change, dated, easy to copy offsite or to S3, restorable with a plain `git clone`. Rotation by count (`--keep`) and age (`--keep-days`).
 - **Wikis** as mirrors (and bundles), skipped quietly when a wiki has no pages.
 - **Issues, pull requests, comments and releases** as JSON via the REST API.
-- **Safe token handling**: read only from the environment, sent to git as an
-  HTTP header through `GIT_CONFIG_*` variables. It is never in a clone URL,
-  never saved in a mirror's config, never in logs (tested).
-- **Crash safe**: clones and bundles are written to `.partial` files and
-  renamed when complete; state is saved after every repository.
-- **Polite to the API**: follows pagination, waits for rate limit resets,
-  honours `Retry-After`, retries 5xx with backoff.
-- **Filters**: `--include`/`--exclude` globs, `--no-forks`,
-  `--no-archived`, `--visibility public|private`.
-- **Cron friendly**: exit code `0`/`1`/`2`, `--quiet`, `--json` report, and
-  `report.json` written next to the backup.
+- **Safe token handling**: read only from the environment, sent to git as an HTTP header through `GIT_CONFIG_*` variables. It is never in a clone URL, never saved in a mirror's config, never in logs (tested).
+- **Crash safe**: clones and bundles are written to `.partial` files and renamed when complete; state is saved after every repository.
+- **Polite to the API**: follows pagination, waits for rate limit resets, honours `Retry-After`, retries 5xx with backoff.
+- **Filters**: `--include`/`--exclude` globs, `--no-forks`, `--no-archived`, `--visibility public|private`.
+- **Cron friendly**: exit code `0`/`1`/`2`, `--quiet`, `--json` report, and `report.json` written next to the backup.
 - Works with **GitHub Enterprise Server** through `--api-url`.
 
 ## Choosing a mode
@@ -71,12 +45,7 @@ everything every night, and never clean up. This one does not.
 | Branch force-pushed or deleted on GitHub | **Not protected.** The next run updates the mirror with `git fetch --prune`, so the mirror matches GitHub again and the old commits are no longer reachable | Protected while an older bundle is kept: each bundle is a full snapshot of every ref at that time |
 | Disk space | About the size of the repositories | Plus one full copy per kept bundle |
 
-So the mirror is a copy of what GitHub has **now**. If you need to undo a
-force-push, a deleted branch or a deleted tag, use `--format bundle`, and set
-`--keep` and `--keep-days` so the bundles reach back far enough: with the
-default `--keep 7`, a repository that changes every day keeps about a week of
-history, and bundles that rotate out are deleted. Copy the bundles offsite if
-the backup server itself is a risk.
+So the mirror is a copy of what GitHub has **now**. If you need to undo a force-push, a deleted branch or a deleted tag, use `--format bundle`, and set `--keep` and `--keep-days` so the bundles reach back far enough: with the default `--keep 7`, a repository that changes every day keeps about a week of history, and bundles that rotate out are deleted. Copy the bundles offsite if the backup server itself is a risk.
 
 ## Install
 
@@ -94,8 +63,7 @@ or link it as a command:
 npm link            # then: github-repo-backup --help
 ```
 
-There is nothing to `npm install`: the script uses only Node's standard
-library (`fetch`, `node:child_process`, `node:fs`).
+There is nothing to `npm install`: the script uses only Node's standard library (`fetch`, `node:child_process`, `node:fs`).
 
 ## Usage
 
@@ -142,22 +110,16 @@ github-repo-backup acme jane --dry-run
 | `--json` | | Print the report as JSON |
 | `-q, --quiet` | | Only failures and the summary |
 
-There is deliberately no `--token` flag: tokens on the command line end up
-in shell history and the process list.
+There is deliberately no `--token` flag: tokens on the command line end up in shell history and the process list.
 
 ### The token
 
-Create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new)
-with **read-only** access:
+Create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) with **read-only** access:
 
 - Repository access: all repositories (of the user or organization)
-- Permissions: **Contents: read**, **Metadata: read**, and for `--issues`
-  **Issues: read** and **Pull requests: read**
+- Permissions: **Contents: read**, **Metadata: read**, and for `--issues` **Issues: read** and **Pull requests: read**
 
-A classic token with the `repo` scope also works (add `read:org` for
-organization repositories). Without a token you get public repositories
-only and 60 API requests an hour, which is not enough for `--issues` on
-more than a few repositories.
+A classic token with the `repo` scope also works (add `read:org` for organization repositories). Without a token you get public repositories only and 60 API requests an hour, which is not enough for `--issues` on more than a few repositories.
 
 ## What ends up on disk
 
@@ -176,8 +138,7 @@ github-backup/
     .backup-state.json               used for incremental runs
 ```
 
-A repository that was renamed or deleted on GitHub is **never deleted**
-from the backup; the run lists it as "no longer listed on GitHub".
+A repository that was renamed or deleted on GitHub is **never deleted** from the backup; the run lists it as "no longer listed on GitHub".
 
 ## Restore
 
@@ -198,8 +159,7 @@ git bundle verify github-backup/acme/bundles/api/api-20261216-023000.bundle   # 
 30 2 * * * GITHUB_TOKEN=github_pat_xxx /usr/bin/node /opt/github-repo-backup-script/bin/github-repo-backup.js acme --all --format bundle --out /backups/github --quiet >> /var/log/github-backup.log 2>&1
 ```
 
-Better: keep the token in a file only you can read and load it in a small
-wrapper script:
+Better: keep the token in a file only you can read and load it in a small wrapper script:
 
 ```bash
 #!/usr/bin/env bash
@@ -226,12 +186,9 @@ Persistent=true
 WantedBy=timers.target
 ```
 
-**Windows Task Scheduler**: run `node.exe` with
-`C:\tools\github-repo-backup-script\bin\github-repo-backup.js acme --out D:\Backups\GitHub`
-and set `GITHUB_TOKEN` as a user environment variable.
+**Windows Task Scheduler**: run `node.exe` with `C:\tools\github-repo-backup-script\bin\github-repo-backup.js acme --out D:\Backups\GitHub` and set `GITHUB_TOKEN` as a user environment variable.
 
-Exit codes: `0` everything backed up, `1` one or more repositories (or
-owners) failed, `2` usage error, bad token or git missing.
+Exit codes: `0` everything backed up, `1` one or more repositories (or owners) failed, `2` usage error, bad token or git missing.
 
 ## Use it from code
 
@@ -246,28 +203,15 @@ console.log(report.repos.filter((r) => r.status === 'failed'));
 
 ## FAQ
 
-**Does it back up pull requests?**
-The mirror contains every pull request's commits (`refs/pull/*`). With
-`--issues`, pull request titles, descriptions, state and comments are in
-`issues.json` (entries with a `pull_request` key) and `comments.json`.
-Review comments on code lines are not included.
+**Does it back up pull requests?** The mirror contains every pull request's commits (`refs/pull/*`). With `--issues`, pull request titles, descriptions, state and comments are in `issues.json` (entries with a `pull_request` key) and `comments.json`. Review comments on code lines are not included.
 
-**Does it download release assets?**
-No, only release data (names, notes, tags, asset names and URLs). Assets can
-be large; the tag and source are in the mirror.
+**Does it download release assets?** No, only release data (names, notes, tags, asset names and URLs). Assets can be large; the tag and source are in the mirror.
 
-**How much space does it need?**
-About the size of your repositories once (mirrors). Bundles add a full copy
-per kept version, so `--keep 7` on a changing repository stores up to seven
-copies; unchanged repositories get no new bundle.
+**How much space does it need?** About the size of your repositories once (mirrors). Bundles add a full copy per kept version, so `--keep 7` on a changing repository stores up to seven copies; unchanged repositories get no new bundle.
 
-**Git LFS?**
-LFS objects are not part of a mirror clone. Run `git lfs fetch --all` in a
-mirror if you need them.
+**Git LFS?** LFS objects are not part of a mirror clone. Run `git lfs fetch --all` in a mirror if you need them.
 
-**Can I back up repositories I collaborate on but do not own?**
-Pass the owner's name: with a token that can read them they are listed
-like any other repository.
+**Can I back up repositories I collaborate on but do not own?** Pass the owner's name: with a token that can read them they are listed like any other repository.
 
 ## Development
 
@@ -275,15 +219,10 @@ like any other repository.
 npm test
 ```
 
-The tests run the real CLI against a fake GitHub API (`node:http` on
-`127.0.0.1`) and bare repositories created in a temporary folder, including
-wikis, pagination, private repositories, rate limits, a broken repository,
-rotation and a check that the token never reaches the disk. They never
-contact github.com.
+The tests run the real CLI against a fake GitHub API (`node:http` on `127.0.0.1`) and bare repositories created in a temporary folder, including wikis, pagination, private repositories, rate limits, a broken repository, rotation and a check that the token never reaches the disk. They never contact github.com.
 
 ## License
 
 [MIT](LICENSE) © 2026 Muhammad Asim Saleem.
 
-Built by [Asim Saleem](https://www.asimsaleem.dev), Laravel and PHP
-developer in Karachi.
+Built by [Asim Saleem](https://www.asimsaleem.dev), Laravel and PHP developer in Karachi.

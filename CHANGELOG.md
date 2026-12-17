@@ -1,20 +1,13 @@
 # Changelog
 
-All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
-[Semantic Versioning](https://semver.org/).
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## 1.0.1 - 2026-12-16
 
 ### Changed
 
-- README: the force-push claim is now accurate. The default mirror mode
-  follows GitHub (`git fetch --prune`), so it does not keep history that was
-  force-pushed away; only `--format bundle` keeps older states, for as long
-  as `--keep` / `--keep-days` retain them. A new "Choosing a mode" section
-  compares the two and recommends bundles.
-- README: the static "tests" badge is replaced by a plain note on how to run
-  the tests.
+- README: the force-push claim is now accurate. The default mirror mode follows GitHub (`git fetch --prune`), so it does not keep history that was force-pushed away; only `--format bundle` keeps older states, for as long as `--keep` / `--keep-days` retain them. A new "Choosing a mode" section compares the two and recommends bundles.
+- README: the static "tests" badge is replaced by a plain note on how to run the tests.
 
 ## 1.0.0 - 2026-12-16
 
@@ -23,19 +16,12 @@ First public release.
 ### Added
 
 - `github-repo-backup` CLI for one or more GitHub users or organizations.
-- Repository listing through the REST API with pagination: your own
-  repositories (private included) via `/user/repos`, organizations via
-  `/orgs/{org}/repos`, other users via `/users/{user}/repos`.
-- Incremental `git clone --mirror` backups: repositories whose `pushed_at`
-  did not change are skipped, others are updated with `git fetch --prune`.
-- `--format bundle`: verified, dated git bundles written only when refs
-  changed, with rotation by count (`--keep`) and age (`--keep-days`).
-- `--wikis`, `--issues` (issues, pull requests and comments, fetched with
-  `since` and merged) and `--releases` exports.
-- Filters: `--include`, `--exclude`, `--no-forks`, `--no-archived`,
-  `--visibility`.
-- Token from `GITHUB_TOKEN`, `GH_TOKEN` or `--token-env`, passed to git as
-  an HTTP header through `GIT_CONFIG_*` variables and redacted from errors.
+- Repository listing through the REST API with pagination: your own repositories (private included) via `/user/repos`, organizations via `/orgs/{org}/repos`, other users via `/users/{user}/repos`.
+- Incremental `git clone --mirror` backups: repositories whose `pushed_at` did not change are skipped, others are updated with `git fetch --prune`.
+- `--format bundle`: verified, dated git bundles written only when refs changed, with rotation by count (`--keep`) and age (`--keep-days`).
+- `--wikis`, `--issues` (issues, pull requests and comments, fetched with `since` and merged) and `--releases` exports.
+- Filters: `--include`, `--exclude`, `--no-forks`, `--no-archived`, `--visibility`.
+- Token from `GITHUB_TOKEN`, `GH_TOKEN` or `--token-env`, passed to git as an HTTP header through `GIT_CONFIG_*` variables and redacted from errors.
 - Rate limit waits, `Retry-After` support and retries for server errors.
 - `report.json` per owner, `--json`, `--quiet`, `--dry-run`, exit codes.
 - GitHub Enterprise Server support with `--api-url`.
