@@ -1,20 +1,37 @@
 # github-repo-backup-script: back up all GitHub repositories of a user or organization
 
-**Back up every GitHub repository of a user or organization, public and private, as incremental git mirror clones or dated git bundles, with wikis, issues, pull requests and releases saved as JSON. One Node.js 22 script, zero dependencies, made for cron.**
+github-repo-backup-script is a free, open-source Node.js command-line script for developers, teams and organizations that backs up every GitHub repository of a user or organization, public and private, as incremental git mirror clones or dated git bundles, with wikis, issues, pull requests and releases saved as JSON. Zero dependencies, made for cron. Built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
+
+```bash
+git clone https://github.com/asimcreative/github-repo-backup-script.git && node github-repo-backup-script/bin/github-repo-backup.js --help
+```
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 22+](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js&logoColor=white)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![CI](https://github.com/asimcreative/github-repo-backup-script/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/github-repo-backup-script/actions/workflows/ci.yml)
 
+## Sample output
+
+A real run without a token against three public repositories of the `asimcreative` account, as dated bundles with wikis and releases:
+
 ```text
-$ GITHUB_TOKEN=github_pat_xxx github-repo-backup acme --all --format bundle
-acme: 24 repositories, 24 to back up
-[ 1/24] acme/api (private): updated, bundle 18.4 MB, 1 old removed, 37 issues, 112 pull requests, 590 comments, 14 releases
-[ 2/24] acme/docs: unchanged, wiki updated, bundle unchanged, 3 issues, 9 pull requests, 21 comments, 0 releases
-[ 3/24] acme/website: cloned, bundle 4.1 MB, 0 issues, 2 pull requests, 4 comments, 0 releases
-...
-Done: 24 repositories (1 cloned, 6 updated, 17 unchanged), 0 failed. Backup folder: github-backup
+$ github-repo-backup asimcreative --include pkr-amount --include urdu-number-format --include tiny-toast --format bundle --wikis --releases
+No GITHUB_TOKEN set: backing up public repositories only (60 API requests an hour).
+asimcreative: 122 repositories, 3 to back up, 119 skipped
+[1/3] asimcreative/urdu-number-format: cloned, bundle 144.1 KB, 2 releases
+[2/3] asimcreative/pkr-amount: cloned, bundle 22.9 KB, 2 releases
+[3/3] asimcreative/tiny-toast: cloned, bundle 188.0 KB, 2 releases
+Done: 3 repositories (3 cloned, 0 updated, 0 unchanged), 0 failed. Backup folder: ./github-backup
+```
+
+Running the same command again fetches nothing, because GitHub reports no new pushes:
+
+```text
+[1/3] asimcreative/urdu-number-format: unchanged, bundle unchanged, 2 releases
+[2/3] asimcreative/pkr-amount: unchanged, bundle unchanged, 2 releases
+[3/3] asimcreative/tiny-toast: unchanged, bundle unchanged, 2 releases
+Done: 3 repositories (0 cloned, 0 updated, 3 unchanged), 0 failed. Backup folder: ./github-backup
 ```
 
 ## Why
@@ -203,15 +220,29 @@ console.log(report.repos.filter((r) => r.status === 'failed'));
 
 ## FAQ
 
-**Does it back up pull requests?** The mirror contains every pull request's commits (`refs/pull/*`). With `--issues`, pull request titles, descriptions, state and comments are in `issues.json` (entries with a `pull_request` key) and `comments.json`. Review comments on code lines are not included.
+### Does it need a GitHub token?
 
-**Does it download release assets?** No, only release data (names, notes, tags, asset names and URLs). Assets can be large; the tag and source are in the mirror.
+No, not for public repositories: without a token it backs up the public repositories of any user or organization, with a limit of 60 API requests an hour. A read-only `GITHUB_TOKEN` adds private repositories and enough API requests for `--issues` (see [The token](#the-token)).
 
-**How much space does it need?** About the size of your repositories once (mirrors). Bundles add a full copy per kept version, so `--keep 7` on a changing repository stores up to seven copies; unchanged repositories get no new bundle.
+### Does it back up pull requests?
 
-**Git LFS?** LFS objects are not part of a mirror clone. Run `git lfs fetch --all` in a mirror if you need them.
+The mirror contains every pull request's commits (`refs/pull/*`). With `--issues`, pull request titles, descriptions, state and comments are in `issues.json` (entries with a `pull_request` key) and `comments.json`. Review comments on code lines are not included.
 
-**Can I back up repositories I collaborate on but do not own?** Pass the owner's name: with a token that can read them they are listed like any other repository.
+### Does it download release assets?
+
+No, only release data (names, notes, tags, asset names and URLs). Assets can be large; the tag and source are in the mirror.
+
+### How much space does it need?
+
+About the size of your repositories once (mirrors). Bundles add a full copy per kept version, so `--keep 7` on a changing repository stores up to seven copies; unchanged repositories get no new bundle.
+
+### Does it back up Git LFS files?
+
+LFS objects are not part of a mirror clone. Run `git lfs fetch --all` in a mirror if you need them.
+
+### Can I back up repositories I collaborate on but do not own?
+
+Pass the owner's name: with a token that can read them they are listed like any other repository.
 
 ## Development
 
