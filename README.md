@@ -8,8 +8,7 @@ zero dependencies, made for cron.**
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 22+](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js&logoColor=white)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
-
-Run the tests with `npm test`.
+[![CI](https://github.com/asimcreative/github-repo-backup-script/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/github-repo-backup-script/actions/workflows/ci.yml)
 
 ```text
 $ GITHUB_TOKEN=github_pat_xxx github-repo-backup acme --all --format bundle
