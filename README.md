@@ -160,13 +160,15 @@ A repository that was renamed or deleted on GitHub is **never deleted** from the
 ## Restore
 
 ```bash
-# From a mirror: push everything back to a new empty repository
-git -C github-backup/acme/repos/api.git push --mirror https://github.com/acme/api-restored.git
+# From a mirror: push all branches and tags to a new empty repository
+git -C github-backup/acme/repos/api.git push https://github.com/acme/api-restored.git 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
 
 # From a bundle: it is a normal git remote
 git clone github-backup/acme/bundles/api/api-20261216-023000.bundle api
 git bundle verify github-backup/acme/bundles/api/api-20261216-023000.bundle   # run inside any git repository
 ```
+
+Do not use `git push --mirror` to restore to GitHub. The mirror also holds the pull request refs (`refs/pull/*`), which GitHub does not accept in a push, so `--mirror` reports `! [remote rejected] refs/pull/1/head -> refs/pull/1/head (deny updating a hidden ref)` for each of them and exits with an error, even though branches and tags were pushed. The command above pushes only branches and tags.
 
 ## Schedule it
 
