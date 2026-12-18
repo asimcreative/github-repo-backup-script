@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- README: the restore command pushes branches and tags (`refs/heads/*` and `refs/tags/*`) instead of using `git push --mirror`, which fails against GitHub because the mirror's pull request refs (`refs/pull/*`) are rejected as hidden refs.
+
 ## 1.0.1 - 2026-12-16
 
 ### Changed
