@@ -8,7 +8,8 @@ export function globToRegExp(glob) {
 
 /**
  * Split repositories into the ones to back up and the ones skipped, with
- * the reason for each skip.
+ * the reason for each skip. `unmatched` lists the include globs that fit no
+ * repository at all, which is usually a typo.
  */
 export function selectRepos(repos, { include = [], exclude = [], forks = true, archived = true, visibility = 'all' } = {}) {
   const includes = include.map(globToRegExp);
@@ -30,5 +31,6 @@ export function selectRepos(repos, { include = [], exclude = [], forks = true, a
   }
 
   selected.sort((a, b) => a.name.localeCompare(b.name));
-  return { selected, skipped };
+  const unmatched = include.filter((glob, i) => !repos.some((repo) => includes[i].test(repo.name)));
+  return { selected, skipped, unmatched };
 }

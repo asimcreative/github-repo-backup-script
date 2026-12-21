@@ -116,6 +116,15 @@ export async function main(argv, env, { stdout = process.stdout, stderr = proces
     }
   }
 
+  // A mistyped --include must not look like a successful backup. With several
+  // owners, a glob only counts as unmatched when no owner has such a repository.
+  const listed = reports.filter((r) => r.unmatchedIncludes);
+  if (listed.length && listed.length === reports.length) {
+    for (const glob of opts.include.filter((g) => listed.every((r) => r.unmatchedIncludes.includes(g)))) {
+      err(`warning: --include "${glob}" matches no repository`);
+    }
+  }
+
   const repos = reports.flatMap((r) => r.repos || []);
   if (opts.json) {
     out(JSON.stringify({ version: VERSION, ok: failed === 0, failed, owners: reports }, null, 2));

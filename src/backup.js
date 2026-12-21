@@ -196,7 +196,7 @@ async function orphans(base, names) {
  */
 export async function backupOwner(ownerName, { opts, client, now = new Date(), onRepo = () => {}, onList = () => {} }) {
   const { owner, repos } = await client.listRepos(ownerName);
-  const { selected, skipped } = selectRepos(repos, opts);
+  const { selected, skipped, unmatched } = selectRepos(repos, opts);
   const base = path.join(opts.out, owner.login);
   onList({ owner: owner.login, total: repos.length, selected: selected.length, skipped });
 
@@ -210,6 +210,7 @@ export async function backupOwner(ownerName, { opts, client, now = new Date(), o
     format: opts.format,
     listed: repos.length,
     skipped,
+    unmatchedIncludes: unmatched,
     repos: [],
     notListed: [],
   };
