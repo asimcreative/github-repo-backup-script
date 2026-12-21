@@ -15,7 +15,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { selectRepos } from './filters.js';
-import { mirror, isMirror, refs, bundle, isMissingRepository, gitEnv } from './git.js';
+import { mirror, isMirror, setDefaultBranch, refs, bundle, isMissingRepository, gitEnv } from './git.js';
 import { readJson, writeJson, stamp, listBundles, rotateBundles, mergeById } from './storage.js';
 
 const STATE_VERSION = 1;
@@ -113,6 +113,7 @@ async function backupRepo(repo, ctx) {
       result.mirror = await mirror(repo.clone_url, mirrorDir, { env, token });
       st.pushedAt = repo.pushed_at;
     }
+    await setDefaultBranch(mirrorDir, repo.default_branch);
   } catch (error) {
     result.mirror = 'failed';
     fail('mirror', error);

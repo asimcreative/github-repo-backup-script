@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - README: the restore command pushes branches and tags (`refs/heads/*` and `refs/tags/*`) instead of using `git push --mirror`, which fails against GitHub because the mirror's pull request refs (`refs/pull/*`) are rejected as hidden refs.
 
+### Fixed
+
+- After the default branch was renamed on GitHub (for example `master` to `main`), the mirror's `HEAD` still named the old branch, so cloning the mirror or a new bundle warned about a nonexistent ref and checked out no files. `HEAD` now follows the repository's default branch on every run.
+
 ## 1.0.1 - 2026-12-16
 
 ### Changed
