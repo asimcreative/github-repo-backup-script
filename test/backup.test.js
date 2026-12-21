@@ -183,6 +183,23 @@ test('filters and dry run write nothing', async (t) => {
   assert.equal(fs.existsSync(s.out), false);
 });
 
+test('an --include that matches nothing is reported, even with --quiet', async (t) => {
+  const s = await setup(t);
+  const typo = await s.run(['acme', '--include', 'alhpa', '--include', 'beta', '--quiet']);
+  assert.equal(typo.code, 0);
+  assert.equal(typo.stderr, 'warning: --include "alhpa" matches no repository\n');
+  assert.deepEqual(read(path.join(s.out, 'acme', 'report.json')).unmatchedIncludes, ['alhpa']);
+
+  // Excluded or skipped by another filter is not the same as unmatched.
+  const filtered = await s.run(['acme', '--include', 'beta', '--no-forks', '--dry-run']);
+  assert.equal(filtered.stderr, '');
+
+  // With several owners, a match in one of them is enough.
+  s.data.owners.other = { type: 'User', repos: [{ ...s.data.owners.acme.repos[0], name: 'site', full_name: 'other/site' }] };
+  const two = await s.run(['acme', 'other', '--include', 'site', '--dry-run']);
+  assert.equal(two.stderr, '');
+});
+
 test('one broken repository fails the run but not the others', async (t) => {
   const s = await setup(t);
   s.data.owners.acme.repos[1].clone_url = path.join(s.remotes, 'missing.git').replace(/\\/g, '/');

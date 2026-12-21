@@ -111,7 +111,7 @@ github-repo-backup acme jane --dry-run
 | `--issues` | off | Issues, pull requests and comments as JSON |
 | `--releases` | off | Releases as JSON |
 | `--all` | | `--wikis --issues --releases` |
-| `--include <glob>` | all | Only matching names (repeatable, `*` and `?`, case-insensitive) |
+| `--include <glob>` | all | Only matching names (repeatable, `*` and `?`, case-insensitive). A glob that matches no repository prints a warning, even with `--quiet` |
 | `--exclude <glob>` | none | Skip matching names (repeatable) |
 | `--no-forks` | | Skip forks |
 | `--no-archived` | | Skip archived repositories |
@@ -125,7 +125,7 @@ github-repo-backup acme jane --dry-run
 | `--api-url <url>` | `https://api.github.com` | GitHub Enterprise: `https://ghe.example.com/api/v3`, or `$GITHUB_API_URL` |
 | `--token-env <NAME>` | | Read the token from `NAME` instead of `GITHUB_TOKEN`/`GH_TOKEN` |
 | `--json` | | Print the report as JSON |
-| `-q, --quiet` | | Only failures and the summary |
+| `-q, --quiet` | | Only failures, warnings and the summary |
 
 There is deliberately no `--token` flag: tokens on the command line end up in shell history and the process list.
 

@@ -12,6 +12,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - After the default branch was renamed on GitHub (for example `master` to `main`), the mirror's `HEAD` still named the old branch, so cloning the mirror or a new bundle warned about a nonexistent ref and checked out no files. `HEAD` now follows the repository's default branch on every run.
 
+### Added
+
+- A warning when an `--include` glob matches no repository, also with `--quiet`. Before, a typo such as `--include webiste` in a cron job backed up nothing and still ended with exit code 0 and no message. The report lists them as `unmatchedIncludes`.
+
 ## 1.0.1 - 2026-12-16
 
 ### Changed
