@@ -132,6 +132,23 @@ test('a push is fetched, bundled, and old bundles are rotated', async (t) => {
   assert.deepEqual(fs.readdirSync(path.join(s.out, 'acme', 'bundles', 'alpha')), ['alpha-20261217-023000.bundle']);
 });
 
+test('a renamed default branch still gives a mirror and bundle that check out', async (t) => {
+  const s = await setup(t);
+  await s.run(['acme', '--include', 'alpha', '--format', 'bundle']);
+
+  git(['branch', '-m', 'main', 'trunk'], s.alpha);
+  git(['symbolic-ref', 'HEAD', 'refs/heads/trunk'], s.alpha);
+  Object.assign(s.data.owners.acme.repos[0], { default_branch: 'trunk', pushed_at: '2026-12-17T00:00:00Z' });
+  const r = await s.run(['acme', '--include', 'alpha', '--format', 'bundle'], { at: '2026-12-17T02:30:00Z' });
+  assert.equal(r.code, 0, r.stderr);
+
+  const base = path.join(s.out, 'acme');
+  assert.equal(git(['symbolic-ref', 'HEAD'], path.join(base, 'repos', 'alpha.git')), 'refs/heads/trunk');
+  const restored = path.join(s.dir, 'restored');
+  git(['clone', '--quiet', path.join(base, 'bundles', 'alpha', 'alpha-20261217-023000.bundle'), restored], s.dir);
+  assert.equal(fs.readFileSync(path.join(restored, 'README.md'), 'utf8').trim(), 'two');
+});
+
 test('--force fetches every repository again', async (t) => {
   const s = await setup(t);
   await s.run(['acme']);

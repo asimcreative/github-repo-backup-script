@@ -100,6 +100,19 @@ export async function mirror(url, dir, { env, token } = {}) {
   return 'cloned';
 }
 
+/**
+ * Point the mirror's HEAD at the default branch. `git fetch` never moves HEAD,
+ * so after a rename (master to main) it would name a branch that is gone, and
+ * a clone of the mirror or bundle would check out no files. A branch the
+ * mirror does not have (an empty repository) is left alone.
+ */
+export async function setDefaultBranch(dir, branch) {
+  if (!branch) return;
+  const ref = `refs/heads/${branch}`;
+  const { stdout } = await git(['-C', dir, 'for-each-ref', '--format=%(refname)', ref]);
+  if (stdout.split('\n').includes(ref)) await git(['-C', dir, 'symbolic-ref', 'HEAD', ref]);
+}
+
 /** "sha refname" lines for every ref, and a hash of them. */
 export async function refs(dir) {
   const { stdout } = await git(['-C', dir, 'for-each-ref', '--format=%(objectname) %(refname)']);
