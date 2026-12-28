@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- A bundle just under 1 MB (or 1 GB) was reported as `1024.0 KB` (or `1024.0 MB`). The size now moves up to the next unit, so it reads `1.0 MB`.
+
 ## 1.1.0 - 2026-12-21
 
 ### Changed

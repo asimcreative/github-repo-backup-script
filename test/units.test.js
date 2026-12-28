@@ -180,5 +180,7 @@ test('describeResult', () => {
     fullName: 'acme/app', private: true, fork: false, archived: true, status: 'ok', mirror: 'updated', wiki: 'none',
     bundle: { status: 'created', size: 2048, removed: 1 }, issues: { issues: 3, pulls: 2, comments: 9 }, releases: 4, errors: [],
   }), 'acme/app (private, archived): updated, bundle 2.0 KB, 1 old removed, 3 issues, 2 pull requests, 9 comments, 4 releases');
+  assert.equal(describeResult({ fullName: 'acme/y', status: 'ok', mirror: 'updated', bundle: { status: 'created', size: 1024 * 1024 - 1 }, errors: [] }), 'acme/y: updated, bundle 1.0 MB');
+  assert.equal(describeResult({ fullName: 'acme/z', status: 'ok', mirror: 'updated', bundle: { status: 'created', size: 3 * 1024 ** 3 }, errors: [] }), 'acme/z: updated, bundle 3.0 GB');
   assert.equal(describeResult({ fullName: 'acme/x', status: 'failed', errors: ['mirror: boom'], mirror: 'failed' }), 'acme/x: FAILED mirror: boom');
 });
