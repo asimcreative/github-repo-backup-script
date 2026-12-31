@@ -3,13 +3,14 @@
 github-repo-backup-script is a free, open-source Node.js command-line script for developers, teams and organizations that backs up every GitHub repository of a user or organization, public and private, as incremental git mirror clones or dated git bundles, with wikis, issues, pull requests and releases saved as JSON. Zero dependencies, made for cron. Built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
 
 ```bash
-git clone https://github.com/asimcreative/github-repo-backup-script.git && node github-repo-backup-script/bin/github-repo-backup.js --help
+npx @asimcreative/github-repo-backup-script --help
 ```
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 22+](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js&logoColor=white)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![CI](https://github.com/asimcreative/github-repo-backup-script/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/github-repo-backup-script/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@asimcreative/github-repo-backup-script.svg)](https://www.npmjs.com/package/@asimcreative/github-repo-backup-script)
 
 ## Sample output
 
@@ -68,19 +69,29 @@ So the mirror is a copy of what GitHub has **now**. If you need to undo a force-
 
 Needs Node.js 22+ and git 2.31+.
 
+Run it once without installing, here backing up one public repository into `./github-backup`:
+
+```bash
+npx @asimcreative/github-repo-backup-script asimcreative --include pakistan-validators -o github-backup
+```
+
+Install the `github-repo-backup` command globally:
+
+```bash
+npm install -g @asimcreative/github-repo-backup-script
+github-repo-backup --help
+```
+
+Or run it from a clone:
+
 ```bash
 git clone https://github.com/asimcreative/github-repo-backup-script.git
 cd github-repo-backup-script
 node bin/github-repo-backup.js --help
+npm link            # optional: then run github-repo-backup anywhere
 ```
 
-or link it as a command:
-
-```bash
-npm link            # then: github-repo-backup --help
-```
-
-There is nothing to `npm install`: the script uses only Node's standard library (`fetch`, `node:child_process`, `node:fs`).
+It has no npm dependencies: the script uses only Node's standard library (`fetch`, `node:child_process`, `node:fs`).
 
 ## Usage
 

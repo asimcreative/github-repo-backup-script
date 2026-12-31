@@ -10,6 +10,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## 1.1.0 - 2026-12-21
 
+Published to npm as `@asimcreative/github-repo-backup-script`.
+
 ### Changed
 
 - README: the restore command pushes branches and tags (`refs/heads/*` and `refs/tags/*`) instead of using `git push --mirror`, which fails against GitHub because the mirror's pull request refs (`refs/pull/*`) are rejected as hidden refs.
