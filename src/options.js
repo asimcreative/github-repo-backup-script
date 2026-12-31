@@ -3,7 +3,7 @@
 
 import { parseArgs } from 'node:util';
 
-export const VERSION = '1.1.1';
+export const VERSION = '1.1.2';
 
 export const HELP = `github-repo-backup ${VERSION}
 Back up all repositories of GitHub users or organizations.
